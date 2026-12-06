@@ -1491,38 +1491,44 @@ duplicate_dates = df["date"].duplicated().sum()
 
 dates_sorted = df["date"].is_monotonic_increasing
 
-if dates_sorted:
-    st.success("Data Quality Check: Historical dates are in chronological order.")
-else:
-    st.warning("Data Quality Check: Historical dates are not in chronological order.")
-
 invalid_rates = (df["rate"] <= 0).sum()
 
 daily_changes = df.sort_values("date")["rate"].pct_change().abs() * 100
 
 large_changes = (daily_changes > 5).sum()
 
-if large_changes == 0:
-    st.success("Data Quality Check: No daily exchange-rate changes above 5% detected.")
-else:
-    st.warning(f"Data Quality Check: {large_changes} unusually large daily changes found. Review recommended.")
-
-if invalid_rates == 0:
-    st.success("Data Quality Check: All exchange rates are positive.")
-else:
-    st.warning(f"Data Quality Check: {invalid_rates} invalid exchange rates found.")
-
 missing_values = df[["date", "rate"]].isna().sum().sum()
 
-if missing_values == 0:
-    st.success("Data Quality Check: No missing dates or exchange rates.")
-else:
-    st.warning(f"Data Quality Check: {missing_values} missing values found.")
+quality_issues = []
 
-if duplicate_dates == 0:
-    st.success("Data Quality Check: No duplicate dates found.")
+if not dates_sorted:
+    quality_issues.append("Historical dates are not in chronological order.")
+
+if large_changes > 0:
+    quality_issues.append(
+        f"{large_changes} unusually large daily exchange-rate changes found."
+    )
+
+if invalid_rates > 0:
+    quality_issues.append(f"{invalid_rates} invalid exchange rates found.")
+
+if missing_values > 0:
+    quality_issues.append(f"{missing_values} missing dates or exchange rates found.")
+
+if duplicate_dates > 0:
+    quality_issues.append(f"{duplicate_dates} duplicate dates found.")
+
+if quality_issues:
+    st.warning(
+        "Data Quality Check: Review recommended.\n\n"
+        + "\n".join(f"- {issue}" for issue in quality_issues)
+    )
 else:
-    st.warning(f"Data Quality Check: {duplicate_dates} duplicate dates found.")
+    st.success(
+        "Data Quality Check: Passed — No duplicate dates, "
+        "invalid exchange rates, missing values, chronological "
+        "date issues, or unusually large daily changes detected."
+    )
 
 display_df["date"] = (
     display_df["date"].dt.strftime("%d-%m-%Y")

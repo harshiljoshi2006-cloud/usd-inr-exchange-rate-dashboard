@@ -271,28 +271,33 @@ else:
 # MARKET OVERVIEW
 # ==========================================
 
-st.markdown("## 🌐 Latest Market Rate")
+@st.fragment(run_every="5m")
+def show_latest_market_rate():
 
-try:
-    market_data = fetch_latest_market_rate()
+    st.markdown("## 🌐 Latest Market Rate")
 
-    st.metric(
-        "Latest USD–INR Rate",
-        f"₹{market_data['rate']:.4f}"
-    )
+    try:
+        market_data = fetch_latest_market_rate()
 
-    st.caption(
-        f"Last updated: {market_data['updated_at']} "
-        f"| Source: {market_data['source']} "
-        f"| Delay: {market_data['delayed_minutes']} minutes"
-    )
+        st.metric(
+            "Latest USD–INR Rate",
+            f"₹{market_data['rate']:.4f}"
+        )
 
-    st.markdown(
-        "Rate data provided by [ExchangeRate.dev](https://exchangerate.dev/)."
-    )
+        st.caption(
+            f"Last updated: {market_data['updated_at']} "
+            f"| Source: {market_data['source']} "
+            f"| Delay: {market_data['delayed_minutes']} minutes"
+        )
 
-except Exception as e:
-    st.warning(f"Latest market rate unavailable: {e}")
+        st.markdown(
+            "Rate data provided by [ExchangeRate.dev](https://exchangerate.dev/)."
+        )
+
+    except Exception as e:
+        st.warning(f"Latest market rate unavailable: {e}")
+
+show_latest_market_rate()
     
 st.markdown("## 📊 Market Overview")
 

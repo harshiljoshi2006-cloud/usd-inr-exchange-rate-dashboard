@@ -19,6 +19,7 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER
+from urllib.request import Request
 
 # ==========================================
 # PAGE CONFIGURATION
@@ -131,6 +132,35 @@ def fetch_data():
 
     return df.sort_values("date").reset_index(drop=True)
 
+    @st.cache_data(ttl=300)
+def fetch_latest_market_rate():
+
+    api_key = st.secrets["EXCHANGERATE_API_KEY"]
+
+    url = "https://api.exchangerate.dev/v1/latest/USD?symbols=INR"
+
+    request = Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "USD-INR-Dashboard/1.0"
+        }
+    )
+
+    with urlopen(request, timeout=15) as response:
+        data = json.loads(response.read().decode("utf-8"))
+
+    if data.get("result") != "success":
+        raise ValueError("Latest exchange rate could not be retrieved.")
+
+    return {
+        "rate": data["rates"]["INR"],
+        "updated_at": data["effective_at"]["INR"],
+        "source": data["sources"]["INR"],
+        "delayed_minutes": data.get("delayed_minutes", 0),
+        "market_session": data["market_session"]
+    }
+
 
 # ==========================================
 # HEADER
@@ -241,6 +271,29 @@ else:
 # MARKET OVERVIEW
 # ==========================================
 
+st.markdown("## 🌐 Latest Market Rate")
+
+try:
+    market_data = fetch_latest_market_rate()
+
+    st.metric(
+        "Latest USD–INR Rate",
+        f"₹{market_data['rate']:.4f}"
+    )
+
+    st.caption(
+        f"Last updated: {market_data['updated_at']} "
+        f"| Source: {market_data['source']} "
+        f"| Delay: {market_data['delayed_minutes']} minutes"
+    )
+
+    st.markdown(
+        "Rate data provided by [ExchangeRate.dev](https://exchangerate.dev/)."
+    )
+
+except Exception as e:
+    st.warning(f"Latest market rate unavailable: {e}")
+    
 st.markdown("## 📊 Market Overview")
 
 st.caption(

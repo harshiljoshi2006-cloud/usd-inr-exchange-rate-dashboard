@@ -301,7 +301,7 @@ st.caption(
     f"to {filtered_df['date'].max().date()}"
 )
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3 = st.columns(3)
 
 card_style = """
 background-color: #172554;
@@ -315,21 +315,6 @@ with c1:
     st.markdown(f"""
     <div style="{card_style}">
         <div style="color:#CBD5E1;font-size:14px;">
-            Latest Rate
-        </div>
-        <div style="color:#FFFFFF;font-size:27px;font-weight:bold;">
-            ₹{latest:.4f}
-        </div>
-        <div style="color:#38BDF8;font-size:14px;">
-            {daily_change:+.3f}%
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c2:
-    st.markdown(f"""
-    <div style="{card_style}">
-        <div style="color:#CBD5E1;font-size:14px;">
             Period Average
         </div>
         <div style="color:#FFFFFF;font-size:27px;font-weight:bold;">
@@ -338,7 +323,7 @@ with c2:
     </div>
     """, unsafe_allow_html=True)
 
-with c3:
+with c2:
     st.markdown(f"""
     <div style="{card_style}">
         <div style="color:#CBD5E1;font-size:14px;">
@@ -350,7 +335,7 @@ with c3:
     </div>
     """, unsafe_allow_html=True)
 
-with c4:
+with c3:
     st.markdown(f"""
     <div style="{card_style}">
         <div style="color:#CBD5E1;font-size:14px;">

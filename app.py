@@ -132,34 +132,34 @@ def fetch_data():
 
     return df.sort_values("date").reset_index(drop=True)
 
-    @st.cache_data(ttl=300)
-    def fetch_latest_market_rate():
+@st.cache_data(ttl=300)
+def fetch_latest_market_rate():
 
-        api_key = st.secrets["EXCHANGERATE_API_KEY"]
+    api_key = st.secrets["EXCHANGERATE_API_KEY"]
 
-        url = "https://api.exchangerate.dev/v1/latest/USD?symbols=INR"
+    url = "https://api.exchangerate.dev/v1/latest/USD?symbols=INR"
 
-        request = Request(
+    request = Request(
         url,
-            headers={
+        headers={
             "Authorization": f"Bearer {api_key}",
             "User-Agent": "USD-INR-Dashboard/1.0"
-            }
-        )
+        }
+    )
 
-        with urlopen(request, timeout=15) as response:
-            data = json.loads(response.read().decode("utf-8"))
+    with urlopen(request, timeout=15) as response:
+        data = json.loads(response.read().decode("utf-8"))
 
-        if data.get("result") != "success":
-            raise ValueError("Latest exchange rate could not be retrieved.")
+    if data.get("result") != "success":
+        raise ValueError("Latest exchange rate could not be retrieved.")
 
-        return {
+    return {
         "rate": data["rates"]["INR"],
         "updated_at": data["effective_at"]["INR"],
         "source": data["sources"]["INR"],
         "delayed_minutes": data.get("delayed_minutes", 0),
         "market_session": data["market_session"]
-        }
+    }
 
 
 # ==========================================

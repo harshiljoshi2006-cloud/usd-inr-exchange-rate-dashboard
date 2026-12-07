@@ -242,7 +242,6 @@ st.sidebar.markdown("""
 # ==========================================
 
 latest = filtered_df["rate"].iloc[-1]
-st.write("Latest available data:", filtered_df.iloc[-1]["date"], latest)
 average = filtered_df["rate"].mean()
 highest = filtered_df["rate"].max()
 lowest = filtered_df["rate"].min()

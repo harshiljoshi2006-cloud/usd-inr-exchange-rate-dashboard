@@ -167,7 +167,7 @@ def fetch_latest_market_rate():
 # HEADER
 # ==========================================
 
-st.title("💱 USD / INR")
+st.title("# 🇺🇸 USD / 🇮🇳 INR")
 st.subheader("Foreign Exchange | Market Intelligence")
 
 st.caption(
@@ -680,6 +680,15 @@ forecast_data["Volatility_20"] = (
 
 # Remove rows without enough previous observations
 forecast_data = forecast_data.dropna().reset_index(drop=True)
+
+# Keep the latest five years for forecasting
+forecast_cutoff = (
+    forecast_data["date"].max() - pd.DateOffset(years=5)
+)
+
+forecast_data = forecast_data[
+    forecast_data["date"] >= forecast_cutoff
+].reset_index(drop=True)
 
 # Prepare training data
 feature_columns = [

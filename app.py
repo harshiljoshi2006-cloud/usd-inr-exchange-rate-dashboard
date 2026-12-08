@@ -20,6 +20,7 @@ from reportlab.platypus import (
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER
 from urllib.request import Request
+from sklearn.ensemble import RandomForestRegressor
 
 # ==========================================
 # PAGE CONFIGURATION
@@ -648,16 +649,50 @@ st.markdown("---")
 st.subheader("🔮 USD-INR Exchange Rate Forecast")
 
 forecast_data = df[["date", "rate"]].copy()
-forecast_data = forecast_data.dropna().sort_values("date")
 
-# Convert dates into numerical values
-forecast_data["Date_Number"] = (
-    forecast_data["date"] -
-    forecast_data["date"].min()
-).dt.days
+forecast_data = (
+    forecast_data
+    .dropna()
+    .sort_values("date")
+    .drop_duplicates(subset=["date"])
+    .reset_index(drop=True)
+)
+
+# Recent exchange-rate movements
+forecast_data["Lag_1"] = forecast_data["rate"].shift(1)
+forecast_data["Lag_5"] = forecast_data["rate"].shift(5)
+forecast_data["Lag_10"] = forecast_data["rate"].shift(10)
+forecast_data["Lag_20"] = forecast_data["rate"].shift(20)
+
+# Recent market averages
+forecast_data["Average_5"] = (
+    forecast_data["rate"].shift(1).rolling(5).mean()
+)
+
+forecast_data["Average_20"] = (
+    forecast_data["rate"].shift(1).rolling(20).mean()
+)
+
+# Recent market volatility
+forecast_data["Volatility_20"] = (
+    forecast_data["rate"].shift(1).rolling(20).std()
+)
+
+# Remove rows without enough previous observations
+forecast_data = forecast_data.dropna().reset_index(drop=True)
 
 # Prepare training data
-X = forecast_data[["Date_Number"]]
+feature_columns = [
+    "Lag_1",
+    "Lag_5",
+    "Lag_10",
+    "Lag_20",
+    "Average_5",
+    "Average_20",
+    "Volatility_20"
+]
+
+X = forecast_data[feature_columns]
 y = forecast_data["rate"]
 
 # Chronological 80:20 Train-Test Split
@@ -683,8 +718,15 @@ if split_is_valid:
 else:
     st.error("Forecast Quality Check: Train-test split integrity issue detected.")
 
-# Train model on first 80%
-evaluation_model = LinearRegression()
+# Train Random Forest model on first 80%
+evaluation_model = RandomForestRegressor(
+    n_estimators=300,
+    max_depth=8,
+    min_samples_leaf=3,
+    random_state=42,
+    n_jobs=-1
+)
+
 evaluation_model.fit(X_train, y_train)
 
 # Test on unseen historical data
@@ -711,32 +753,55 @@ if metrics_valid:
 else:
     st.error("Forecast Quality Check: Invalid forecasting evaluation metrics detected.")
 
-# Retrain final model using all available data
-forecast_model = LinearRegression()
+# Retrain final Random Forest model using all available data
+forecast_model = RandomForestRegressor(
+    n_estimators=300,
+    max_depth=8,
+    min_samples_leaf=3,
+    random_state=42,
+    n_jobs=-1
+)
+
 forecast_model.fit(X, y)
 
 # Record testing period
 test_start_date = forecast_data["date"].iloc[split_index]
 test_end_date = forecast_data["date"].iloc[-1]
 
-# Generate next 30 calendar days
+# Generate next 30 weekdays
 last_date = forecast_data["date"].max()
 
-future_dates = pd.date_range(
-    start=last_date + pd.Timedelta(days=1),
-    periods=30,
-    freq="D"
+future_dates = pd.bdate_range(
+    start=last_date + pd.offsets.BDay(1),
+    periods=30
 )
 
-future_numbers = (
-    future_dates - forecast_data["date"].min()
-).days
+# Start with the latest historical exchange rates
+history = forecast_data["rate"].astype(float).tolist()
 
-future_X = pd.DataFrame({
-    "Date_Number": future_numbers
-})
+future_rates = []
 
-future_rates = forecast_model.predict(future_X)
+# Predict each future day using previous actual/predicted rates
+for future_date in future_dates:
+
+    future_features = pd.DataFrame([{
+        "Lag_1": history[-1],
+        "Lag_5": history[-5],
+        "Lag_10": history[-10],
+        "Lag_20": history[-20],
+        "Average_5": np.mean(history[-5:]),
+        "Average_20": np.mean(history[-20:]),
+        "Volatility_20": np.std(history[-20:], ddof=1)
+    }], columns=feature_columns)
+
+    predicted_rate = float(
+        forecast_model.predict(future_features)[0]
+    )
+
+    future_rates.append(predicted_rate)
+
+    # Use this prediction for the next forecast
+    history.append(predicted_rate)
 
 # Forecast table
 forecast_results = pd.DataFrame({

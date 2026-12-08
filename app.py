@@ -762,6 +762,17 @@ if metrics_valid:
 else:
     st.error("Forecast Quality Check: Invalid forecasting evaluation metrics detected.")
 
+# Compare against a simple last-known-rate baseline
+baseline_predictions = X_test["Lag_1"]
+
+baseline_mae = mean_absolute_error(
+    y_test, baseline_predictions
+)
+
+baseline_rmse = np.sqrt(
+    mean_squared_error(y_test, baseline_predictions)
+)
+
 # Retrain final Random Forest model using all available data
 forecast_model = RandomForestRegressor(
     n_estimators=300,
@@ -818,14 +829,22 @@ forecast_results = pd.DataFrame({
     "Predicted USD-INR Rate": future_rates
 })
 
-# Display forecast metrics
-col1, col2 = st.columns(2)
+# Display forecast performance comparison
+st.markdown("### Forecast Model Performance")
+
+col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.metric("Test MAE", f"₹{mae:.4f}")
+    st.metric("Random Forest MAE", f"₹{mae:.4f}")
 
 with col2:
-    st.metric("Test RMSE", f"₹{rmse:.4f}")
+    st.metric("Random Forest RMSE", f"₹{rmse:.4f}")
+
+with col3:
+    st.metric("Baseline MAE", f"₹{baseline_mae:.4f}")
+
+with col4:
+    st.metric("Baseline RMSE", f"₹{baseline_rmse:.4f}")
 
 # Historical and future chart
 historical_chart = forecast_data[

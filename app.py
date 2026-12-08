@@ -167,7 +167,7 @@ def fetch_latest_market_rate():
 # HEADER
 # ==========================================
 
-st.title("# 🇺🇸 USD / 🇮🇳 INR")
+st.title("💵 USD ($) / INR (₹)")
 st.subheader("Foreign Exchange | Market Intelligence")
 
 st.caption(

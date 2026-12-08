@@ -709,8 +709,8 @@ split_is_valid = (
     and len(X_test) == len(y_test)
     and len(X_train) > 0
     and len(X_test) > 0
-    and X_train["Date_Number"].max()
-    < X_test["Date_Number"].min()
+    and forecast_data["date"].iloc[split_index - 1]
+    < forecast_data["date"].iloc[split_index]
 )
 
 if split_is_valid:

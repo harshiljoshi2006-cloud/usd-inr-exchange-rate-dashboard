@@ -697,11 +697,11 @@ else:
     st.info("Not enough completed yearly data available.")
 
 # ==========================================
-# USD-INR FORECASTING
+# USD-INR EURO-INR FORECASTING
 # ==========================================
 
 st.markdown("---")
-st.subheader("🔮 USD-INR Exchange Rate Forecast")
+st.subheader(f"🔮 {currency} Exchange Rate Forecast")
 
 forecast_data = df[["date", "rate"]].copy()
 

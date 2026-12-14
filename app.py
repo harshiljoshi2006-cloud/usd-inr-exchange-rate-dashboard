@@ -1200,6 +1200,7 @@ def generate_pdf_report():
 
     # Selected historical data
     report_df = filtered_df.copy()
+    base_currency = currency.split("-")[0]
 
     # Create PDF document
     pdf = SimpleDocTemplate(
@@ -1211,7 +1212,7 @@ def generate_pdf_report():
         bottomMargin=55
     )
 
-    pdf.title = "USD-INR Financial Analysis Report"
+    pdf.title = f"{currency} Financial Analysis Report"
 
     # PDF Styles
     styles = getSampleStyleSheet()
@@ -1260,7 +1261,7 @@ def generate_pdf_report():
 
     # Report Title
     story.append(
-        Paragraph("USD-INR Financial Analysis", title_style)
+        Paragraph(f"{currency} Financial Analysis", title_style)
     )
 
     story.append(
@@ -1275,7 +1276,7 @@ def generate_pdf_report():
     )
 
     overview = [
-        "Currency Pair: USD / INR",
+        f"Currency Pair: {base_currency} / INR",
         "Analysis: Historical Exchange Rate Trends",
         "Forecasting: Linear Regression"
     ]
@@ -1320,8 +1321,8 @@ def generate_pdf_report():
         )
 
         summary = [
-            f"Latest Available Rate: INR {latest_rate:.2f} per USD",
-            f"Starting Available Rate: INR {first_rate:.2f} per USD",
+            f"Latest Available Rate: INR {latest_rate:.2f} per {base_currency}",
+            f"Starting Available Rate: INR {first_rate:.2f} per {base_currency}",
             f"Total Historical Observations: {len(report_df)}"
         ]
 
@@ -1350,13 +1351,13 @@ def generate_pdf_report():
 
         if overall_change > 0:
             interpretation = (
-                "The INR depreciated against the USD over the "
-                "observed period."
+                f"The INR depreciated against the {base_currency}"
+                " over the observed period."
             )
         elif overall_change < 0:
             interpretation = (
-                "The INR appreciated against the USD over the "
-                "observed period."
+                f"The INR appreciated against the {base_currency}"
+                " over the observed period."
             )
         else:
             interpretation = (
@@ -1459,9 +1460,10 @@ def generate_pdf_report():
 
     methodology = [
         "Historical data is analysed using Python, Pandas and NumPy.",
-        "Linear Regression is used for exploratory exchange-rate forecasting.",
+        "Random Forest Regression is used for exploratory exchange-rate forecasting.",
         "Forecast accuracy is evaluated using a chronological 80:20 train-test split.",
         "MAE and RMSE are calculated on the unseen test data."
+        "A last-known-rate baseline is used for comparison.",
     ]
 
     for item in methodology:
@@ -1494,7 +1496,7 @@ def generate_pdf_report():
 
         canvas.drawString(
             50, 27,
-            "USD-INR Exchange Rate Analysis Dashboard"
+            f"{currency} Exchange Rate Analysis Dashboard"
         )
 
         canvas.drawRightString(

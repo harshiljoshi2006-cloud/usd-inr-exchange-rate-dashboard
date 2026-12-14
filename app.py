@@ -260,7 +260,7 @@ if filtered_df.empty:
 st.sidebar.divider()
 
 st.sidebar.markdown("### DATA INFORMATION")
-st.sidebar.markdown("""
+st.sidebar.markdown(f"""
 <div style="
     background-color: #172554;
     color: #FFFFFF;
@@ -271,7 +271,7 @@ st.sidebar.markdown("""
     line-height: 2;
 ">
     <b style="color: #FFFFFF;">Source:</b> Frankfurter API<br>
-    <b style="color: #FFFFFF;">Base:</b> USD<br>
+    <b style="color: #FFFFFF;">Base:</b> {currency.split("–")[0]}<br>
     <b style="color: #FFFFFF;">Quote:</b> INR
 </div>
 """, unsafe_allow_html=True)

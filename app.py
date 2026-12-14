@@ -28,7 +28,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 st.set_page_config(
     page_title="USD-INR | Financial Analytics",
-    page_icon="💱",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -216,7 +216,7 @@ else:
     df = eur_df
     currency_name = "EUR (€) / INR (₹)"
 
-st.title(f"💱 {currency_name}")
+st.title(f" {currency_name}")
 st.subheader("Foreign Exchange | Market Intelligence")
 
 st.caption(

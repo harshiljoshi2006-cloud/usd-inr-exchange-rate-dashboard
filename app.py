@@ -133,6 +133,33 @@ def fetch_data():
 
     return df.sort_values("date").reset_index(drop=True)
 
+@st.cache_data(ttl=3600)
+def fetch_eur_data():
+
+    today = date.today().isoformat()
+
+    url = (
+        "https://api.frankfurter.dev/v2/rates"
+        "?base=EUR&quotes=INR"
+        "&from=2000-01-01"
+        f"&to={today}"
+    )
+
+    with urlopen(url, timeout=30) as response:
+        data = json.loads(response.read().decode("utf-8"))
+
+    eur_df = pd.DataFrame(data)
+
+    if eur_df.empty:
+        raise ValueError("No EUR-INR historical data available.")
+
+    if "date" not in eur_df.columns or "rate" not in eur_df.columns:
+        raise ValueError("EUR-INR API response is missing required columns.")
+
+    eur_df["date"] = pd.to_datetime(eur_df["date"])
+
+    return eur_df.sort_values("date").reset_index(drop=True)
+
 @st.cache_data(ttl=300)
 def fetch_latest_market_rate():
 

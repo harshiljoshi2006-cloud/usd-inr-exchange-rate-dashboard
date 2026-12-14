@@ -315,25 +315,42 @@ def show_latest_market_rate():
     st.markdown("## 🌐 Latest Market Rate")
 
     try:
-        market_data = fetch_latest_market_rate()
+        if currency == "USD–INR":
 
-        st.metric(
-            "Latest USD–INR Rate",
-            f"₹{market_data['rate']:.4f}"
-        )
+            market_data = fetch_latest_market_rate()
 
-        st.caption(
-            f"Last updated: {market_data['updated_at']} "
-            f"| Source: {market_data['source']} "
-            f"| Delay: {market_data['delayed_minutes']} minutes"
-        )
+            st.metric(
+                "Latest USD–INR Rate",
+                f"₹{market_data['rate']:.4f}"
+            )
 
-        st.markdown(
-            "Rate data provided by [ExchangeRate.dev](https://exchangerate.dev/)."
-        )
+            st.caption(
+                f"Last updated: {market_data['updated_at']} "
+                f"| Source: {market_data['source']} "
+                f"| Delay: {market_data['delayed_minutes']} minutes"
+            )
+
+            st.markdown(
+                "Rate data provided by [ExchangeRate.dev](https://exchangerate.dev/)."
+            )
+
+        else:
+
+            latest_eur = eur_df.iloc[-1]
+
+            st.metric(
+                "Latest EUR–INR Rate",
+                f"₹{latest_eur['rate']:.4f}"
+            )
+
+            st.caption(
+                f"Rate date: {latest_eur['date'].date()} "
+                "| Source: Frankfurter daily reference rate"
+            )
 
     except Exception as e:
         st.warning(f"Latest market rate unavailable: {e}")
+
 
 show_latest_market_rate()
     

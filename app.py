@@ -194,7 +194,19 @@ def fetch_latest_market_rate():
 # HEADER
 # ==========================================
 
-st.title("💵 USD ($) / INR (₹)")
+currency = st.selectbox(
+    "Select Currency Pair",
+    ["USD–INR", "EUR–INR"]
+)
+
+if currency == "USD–INR":
+    df = fetch_data()
+    currency_name = "USD ($) / INR (₹)"
+else:
+    df = eur_df
+    currency_name = "EUR (€) / INR (₹)"
+
+st.title(f"💱 {currency_name}")
 st.subheader("Foreign Exchange | Market Intelligence")
 
 st.caption(

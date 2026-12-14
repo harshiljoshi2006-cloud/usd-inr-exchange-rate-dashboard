@@ -209,6 +209,7 @@ st.divider()
 
 try:
     df = fetch_data()
+    eur_df = fetch_eur_data()
 
 except Exception as e:
     st.error(f"Data loading error: {e}")

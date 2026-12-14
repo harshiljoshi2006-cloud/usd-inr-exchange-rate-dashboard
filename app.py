@@ -1632,11 +1632,13 @@ with col1:
         f"{period_change:+.2f}%"
     )
 
+    base_currency = currency.split("–")[0]
+
     if period_change > 0:
-        message = "USD strengthened against INR over this period."
+        message = f"{base_currency} strengthened against INR over this period."
         bg = "#123D32"
     elif period_change < 0:
-        message = "USD weakened against INR over this period."
+        message = f"{base_currency} weakened against INR over this period."
         bg = "#542525"
     else:
         message = "No net exchange-rate change."
@@ -1745,12 +1747,14 @@ st.dataframe(
 # DOWNLOAD
 # ==========================================
 
+base_currency = currency.split("–")[0]
+
 csv = filtered_df.to_csv(index=False).encode("utf-8")
 
 st.download_button(
     "⬇️ Download Historical Data",
     csv,
-    "USD_INR_Historical_Data.csv",
+    f"{base_currency}_INR_Historical_Data.csv",
     "text/csv"
 )
 
@@ -1761,7 +1765,7 @@ pdf_report = generate_pdf_report()
 st.download_button(
     label="📄 Download Financial Analysis Report (PDF)",
     data=pdf_report,
-    file_name="USD_INR_Financial_Analysis_Report.pdf",
+    file_name=f"{base_currency}_INR_Financial_Analysis_Report.pdf",
     mime="application/pdf",
     use_container_width=True
 )

@@ -879,9 +879,11 @@ for future_date in future_dates:
     history.append(predicted_rate)
 
 # Forecast table
+forecast_column = f"Predicted {currency} Rate"
+
 forecast_results = pd.DataFrame({
     "Date": future_dates,
-    "Predicted USD-INR Rate": future_rates
+    forecast_column: future_rates
 })
 
 # Display forecast performance comparison
@@ -910,7 +912,7 @@ historical_chart = forecast_data[
 }).set_index("Date")
 
 forecast_chart = forecast_results.rename(
-    columns={"Predicted USD-INR Rate": "Forecast Rate"}
+    columns={forecast_column: "Forecast Rate"}
 ).set_index("Date")
 
 st.markdown("### Historical vs Forecasted Exchange Rate")
@@ -927,17 +929,18 @@ st.markdown("### 30-Day Forecast Table")
 
 st.dataframe(
     forecast_results.style.format({
-        "Predicted USD-INR Rate": "₹{:.4f}"
+        forecast_column: "₹{:.4f}"
     }),
     use_container_width=True
 )
 
 st.caption(
-    "Educational baseline forecast using Linear Regression. "
-    "It extrapolates a historical time trend and does not account "
-    "for economic events, monetary policy or market shocks. "
-    "MAE and RMSE shown here are in-sample errors, not "
-    "out-of-sample forecasting accuracy."
+    "Random Forest forecast using historical exchange-rate patterns. "
+    "It does not account for economic events, monetary policy "
+    "or unexpected market shocks. "
+    "MAE and RMSE are calculated using a chronological "
+    "80:20 historical train-test split. "
+    "The baseline uses the previous available exchange rate."
 )
 
 # ==========================================

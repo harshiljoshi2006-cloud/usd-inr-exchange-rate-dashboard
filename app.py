@@ -189,7 +189,17 @@ def fetch_latest_market_rate():
         "market_session": data["market_session"]
     }
 
+# ==========================================
+# LOAD DATA
+# ==========================================
 
+try:
+    df = fetch_data()
+    eur_df = fetch_eur_data()
+
+except Exception as e:
+    st.error(f"Data loading error: {e}")
+    st.stop()
 # ==========================================
 # HEADER
 # ==========================================
@@ -214,18 +224,6 @@ st.caption(
 )
 
 st.divider()
-
-# ==========================================
-# LOAD DATA
-# ==========================================
-
-try:
-    df = fetch_data()
-    eur_df = fetch_eur_data()
-
-except Exception as e:
-    st.error(f"Data loading error: {e}")
-    st.stop()
 
 # ==========================================
 # SIDEBAR

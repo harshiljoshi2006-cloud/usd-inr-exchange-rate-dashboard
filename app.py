@@ -1122,18 +1122,18 @@ if matching_events:
 
     for event in matching_events:
 
-    with st.expander(f"📌 {event['title']}"):
+        with st.expander(f"📌 {event['title']}"):
 
-        event_description = (
-            event["description"]
-            .replace("Impact on USD-INR:", "Potential exchange-rate impact:")
-            .replace("Potential impact on USD-INR:", "Potential exchange-rate impact:")
-            .replace("Impact on USD-INR", "Potential exchange-rate impact")
-            .replace("against the US Dollar", "in international currency markets")
-            .replace("against the US dollar", "in international currency markets")
-        )
+            event_description = (
+                event["description"]
+                .replace("Impact on USD-INR:", "Potential exchange-rate impact:")
+                .replace("Potential impact on USD-INR:", "Potential exchange-rate impact:")
+                .replace("Impact on USD-INR", "Potential exchange-rate impact")
+                .replace("against the US Dollar", "in international currency markets")
+                .replace("against the US dollar", "in international currency markets")
+            )
 
-        st.markdown(event_description)
+    st.markdown(event_description)
 
 else:
 

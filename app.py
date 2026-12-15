@@ -948,7 +948,7 @@ st.caption(
 # ==========================================
 
 st.markdown("---")
-st.subheader("🌐 Economic Events & Their Impact on {currency}")
+st.subheader(f"🌐 Economic Events & Their Impact on {currency}")
 
 st.markdown(
     f"Explore important global economic events that influenced "
@@ -1124,16 +1124,75 @@ if matching_events:
 
         with st.expander(f"📌 {event['title']}"):
 
+            # Show the general historical event context
             event_description = (
                 event["description"]
-                .replace("Impact on USD-INR:", "Potential exchange-rate impact:")
-                .replace("Potential impact on USD-INR:", "Potential exchange-rate impact:")
-                .replace("Impact on USD-INR", "Potential exchange-rate impact")
-                .replace("against the US Dollar", "in international currency markets")
-                .replace("against the US dollar", "in international currency markets")
+                .split("**Impact on USD-INR:**")[0]
+                .split("**Potential impact on USD-INR:**")[0]
             )
 
-    st.markdown(event_description)
+            st.markdown(event_description)
+
+            # Get annual data for the selected currency pair
+            event_start = pd.to_datetime(event["start"]).date()
+            event_end = pd.to_datetime(event["end"]).date()
+
+            event_year_data = yearly_analysis[
+                yearly_analysis["Year"].between(
+                    event_start.year,
+                    event_end.year
+                )
+            ]
+
+            if not event_year_data.empty:
+
+                average_change = event_year_data[
+                    "Annual Change %"
+                ].mean()
+
+                st.markdown(
+                    f"**{currency} historical movement:**"
+                )
+
+                if average_change > 0:
+                    st.write(
+                        f"{currency.split('–')[0]} strengthened "
+                        f"against INR on average across the "
+                        f"overlapping calendar years."
+                    )
+
+                elif average_change < 0:
+                    st.write(
+                        f"{currency.split('–')[0]} weakened "
+                        f"against INR on average across the "
+                        f"overlapping calendar years."
+                    )
+
+                else:
+                    st.write(
+                        "The average annual percentage change "
+                        "was approximately zero."
+                    )
+
+                st.write(
+                    "Annual percentage changes for the "
+                    "overlapping calendar years:"
+                )
+
+                st.dataframe(
+                    event_year_data[
+                        ["Year", "Annual Change %"]
+                    ].style.format({
+                        "Annual Change %": "{:+.2f}%"
+                    }),
+                    use_container_width=True
+                )
+
+            else:
+                st.info(
+                    "Annual exchange-rate data is unavailable "
+                    "for this event period."
+                )
 
 else:
 
@@ -1143,15 +1202,10 @@ else:
         "the selected date range."
     )
 
-st.caption(
-    "Historical events provide economic context. "
-    "Their presence does not prove that they alone "
-    "caused a particular exchange-rate movement."
-)
 
 # Annual Historical Comparison
 
-st.markdown("### 📊 Annual Exchange Rate Impact")
+st.markdown(f"### 📊 Annual {currency} Exchange Rate Impact")
 
 event_years = yearly_analysis[
     yearly_analysis["Year"].between(
@@ -1161,6 +1215,8 @@ event_years = yearly_analysis[
 ].copy()
 
 if not event_years.empty:
+
+    st.markdown("**Annual Exchange Rate Summary**")
 
     st.dataframe(
         event_years[
@@ -1174,14 +1230,25 @@ if not event_years.empty:
         use_container_width=True
     )
 
+    st.markdown("**Annual Percentage Change Chart**")
+
+    st.bar_chart(
+        event_years.set_index("Year")["Annual Change %"]
+    )
+
 else:
-    st.info("Historical observations for these years are unavailable.")
+
+    st.info(
+        "Historical observations for these years are unavailable."
+    )
+
 
 st.caption(
-    "Historical event explanations are based on published "
-    "RBI and Government of India material. Events are contextual "
-    "explanations, not proof that one event alone caused a "
-    "particular annual exchange-rate movement."
+    "Historical events provide economic context. "
+    "The annual exchange-rate movements shown above are "
+    "based on the selected currency pair. Annual figures "
+    "cover full calendar years and do not establish that "
+    "an event alone caused a particular movement."
 )
 
 # ==========================================

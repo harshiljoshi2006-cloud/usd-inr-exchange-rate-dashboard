@@ -27,7 +27,7 @@ from sklearn.ensemble import RandomForestRegressor
 # ==========================================
 
 st.set_page_config(
-    page_title="USD-INR | Financial Analytics",
+    page_title="Foreign Exchange | Financial Analytics",
     page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -674,7 +674,7 @@ if not insights_data.empty:
         )
 
     # Annual Currency Movement Chart
-    st.markdown("### Annual USD-INR Movement")
+    st.markdown(f"### Annual {currency} Movement")
 
     st.bar_chart(
         insights_data.set_index("Year")["Annual Change %"]
@@ -948,11 +948,11 @@ st.caption(
 # ==========================================
 
 st.markdown("---")
-st.subheader("🌐 Economic Events & Their Impact on INR")
+st.subheader("🌐 Economic Events & Their Impact on {currency}")
 
 st.markdown(
-    "Explore important historical events that influenced "
-    "the Indian Rupee against the US Dollar."
+    f"Explore important global economic events that influenced "
+    f"the Indian Rupee and the {currency} exchange-rate environment."
 )
 
 # Historical Economic Events — Dynamic Date Filtering
@@ -1122,9 +1122,18 @@ if matching_events:
 
     for event in matching_events:
 
-        with st.expander(f"📌 {event['title']}"):
+    with st.expander(f"📌 {event['title']}"):
 
-            st.markdown(event["description"])
+        event_description = (
+            event["description"]
+            .replace("Impact on USD-INR:", "Potential exchange-rate impact:")
+            .replace("Potential impact on USD-INR:", "Potential exchange-rate impact:")
+            .replace("Impact on USD-INR", "Potential exchange-rate impact")
+            .replace("against the US Dollar", "in international currency markets")
+            .replace("against the US dollar", "in international currency markets")
+        )
+
+        st.markdown(event_description)
 
 else:
 
@@ -1278,7 +1287,7 @@ def generate_pdf_report():
     overview = [
         f"Currency Pair: {base_currency} / INR",
         "Analysis: Historical Exchange Rate Trends",
-        "Forecasting: Linear Regression"
+        "Forecasting: Random Forest Regression"
     ]
 
     for item in overview:
@@ -1378,7 +1387,7 @@ def generate_pdf_report():
             f"Data Period: {report_start_date} to {report_end_date}",
             "Monthly and yearly exchange rate comparisons",
             "Historical market trends and statistical analysis",
-            "Exploratory forecasting using Linear Regression"
+            "Exploratory forecasting using Random Forest Regression"
         ]
 
         for item in coverage:
@@ -1459,11 +1468,11 @@ def generate_pdf_report():
     )
 
     methodology = [
-        "Historical data is analysed using Python, Pandas and NumPy.",
-        "Random Forest Regression is used for exploratory exchange-rate forecasting.",
-        "Forecast accuracy is evaluated using a chronological 80:20 train-test split.",
-        "MAE and RMSE are calculated on the unseen test data."
-        "A last-known-rate baseline is used for comparison.",
+    "Historical data is analysed using Python, Pandas and NumPy.",
+    "Random Forest Regression is used for exploratory exchange-rate forecasting.",
+    "Forecast performance is evaluated using a chronological 80:20 train-test split.",
+    "MAE and RMSE are calculated on unseen test data.",
+    "A last-known-rate baseline is used for comparison."
     ]
 
     for item in methodology:
@@ -1735,7 +1744,7 @@ display_df["date"] = (
 display_df = display_df.rename(
     columns={
         "date": "Date",
-        "rate": "USD / INR"
+        "rate": f"{currency.split('-')[0]} / INR"
     }
 )
 
@@ -1779,7 +1788,7 @@ st.download_button(
 st.divider()
 
 st.caption(
-    "USD-INR FINANCIAL ANALYTICS | Developed using Python & Streamlit"
+    f"{currency} FINANCIAL ANALYTICS | Developed using Python & Streamlit"
 )
 
 st.caption(
